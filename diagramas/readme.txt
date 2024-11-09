@@ -1,1 +1,0 @@
-ENUM('admin', 'voluntario', 'cliente') DEFAULT 'cliente' -- o default é cliente
