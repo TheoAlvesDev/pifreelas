@@ -7,12 +7,34 @@
     <h2>Registro de Novo Usuário</h2>
     <form th:action="@{/register}" method="post">
         <div>
+            <label>Nome:</label>
+            <input type="text" name="nome" required />
+        </div>
+        <div>
             <label>Email:</label>
             <input type="email" name="email" required />
         </div>
         <div>
             <label>Senha:</label>
             <input type="password" name="senha" required />
+        </div>
+        <div>
+            <label>CPF/CNPJ:</label>
+            <input type="text" name="cpfCnpj" required />
+        </div>
+        <div>
+            <label>Tipo de Usuário:</label>
+            <select name="tipoUsuario">
+                <option value="voluntario">Voluntário</option>
+                <option value="cliente">Cliente</option>
+            </select>
+        </div>
+        <div>
+            <label>Role:</label>
+            <select name="role">
+                <option value="voluntario">Voluntário</option>
+                <option value="cliente">Cliente</option>
+            </select>
         </div>
         <div>
             <button type="submit">Registrar</button>

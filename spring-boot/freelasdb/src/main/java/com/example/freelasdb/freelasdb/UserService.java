@@ -1,6 +1,7 @@
 package com.example.freelasdb.freelasdb;
 
 
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -35,7 +36,12 @@ public class UserService implements UserDetailsService {
         String hashedPassword = passwordEncoder.encode(user.getSenha());
         user.setSenha(hashedPassword);
 
-        // Salva o usuário no banco de dados
+        // Define a role padrão como VOLUNTARIO, se não for definida ou se for inválida
+        if (user.getRole() == null || !(user.getRole() == User.Role.VOLUNTARIO || user.getRole() == User.Role.CLIENTE)) {
+            user.setRole(User.Role.VOLUNTARIO);
+        }
+
+        // `dataCriacao` e `ultimoLogin` são definidos automaticamente pelo sistema
         userRepository.save(user);
     }
 }
