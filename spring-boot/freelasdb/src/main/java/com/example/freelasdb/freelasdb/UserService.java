@@ -2,7 +2,10 @@ package com.example.freelasdb.freelasdb;
 
 
 
-import org.springframework.beans.factory.annotation.Autowired;
+import javax.crypto.SecretKey;
+
+
+
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -15,11 +18,13 @@ public class UserService implements UserDetailsService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final SecretKey secretKey;
 
-    @Autowired
-    public UserService(UserRepository userRepository, @Lazy PasswordEncoder passwordEncoder) {
+    
+    public UserService(UserRepository userRepository, @Lazy PasswordEncoder passwordEncoder, SecretKey secretKey) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.secretKey = secretKey;
     }
 
     @Override
@@ -36,12 +41,29 @@ public class UserService implements UserDetailsService {
         String hashedPassword = passwordEncoder.encode(user.getSenha());
         user.setSenha(hashedPassword);
 
+        try{
+            String encryptedCpfCnpj = AES.encrypt(user.getCpfCnpj(), secretKey);
+            user.setCpfCnpj(encryptedCpfCnpj);
+        } catch(Exception e ){
+            throw new RuntimeException("Error ao criptografar CPF/CNPJ", e );
+        }
+
         // Define a role padrão como VOLUNTARIO, se não for definida ou se for inválida
-        if (user.getRole() == null || !(user.getRole() == User.Role.VOLUNTARIO || user.getRole() == User.Role.CLIENTE)) {
-            user.setRole(User.Role.VOLUNTARIO);
+        if (user.getRole() == null || !(user.getRole() == User.Role.voluntario || user.getRole() == User.Role.cliente)) {
+            user.setRole(User.Role.voluntario);
         }
 
         // `dataCriacao` e `ultimoLogin` são definidos automaticamente pelo sistema
         userRepository.save(user);
     }
+
+    public String getDecryptedCpfCnpj(User user){
+        try{
+            return AES.decrypt(user.getCpfCnpj(), secretKey);
+        } catch (Exception e){
+            throw new RuntimeException("Erro ao descriptografar CPF/CNPJ", e);
+        }
+    }
+
+
 }

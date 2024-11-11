@@ -40,11 +40,11 @@ public class User implements UserDetails {
     private LocalDateTime ultimoLogin;
 
     public enum TipoUsuario {
-        VOLUNTARIO, CLIENTE
+        voluntario, cliente
     }
 
     public enum Role {
-        ADMIN, VOLUNTARIO, CLIENTE
+        admin, voluntario, cliente
     }
 
     @PrePersist
