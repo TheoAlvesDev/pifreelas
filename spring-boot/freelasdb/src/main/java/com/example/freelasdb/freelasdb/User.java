@@ -30,21 +30,16 @@ public class User implements UserDetails {
     private String senha;
     private String cpfCnpj;
 
-    @Enumerated(EnumType.STRING)
-    private TipoUsuario tipoUsuario;
 
     @Enumerated(EnumType.STRING)
     private Role role; // Campo para armazenar a role do usuário
 
     private LocalDate dataCriacao;
     private LocalDateTime ultimoLogin;
-
-    public enum TipoUsuario {
-        voluntario, cliente
-    }
+ 
 
     public enum Role {
-        admin, voluntario, cliente
+        admin, user
     }
 
     @PrePersist
@@ -98,14 +93,6 @@ public class User implements UserDetails {
 
     public void setEmail(String email) {
         this.email = email;
-    }
-
-    public TipoUsuario getTipoUsuario() {
-        return tipoUsuario;
-    }
-
-    public void setTipoUsuario(TipoUsuario tipoUsuario) {
-        this.tipoUsuario = tipoUsuario;
     }
 
     public Role getRole() {

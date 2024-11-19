@@ -48,9 +48,9 @@ public class UserService implements UserDetailsService {
             throw new RuntimeException("Error ao criptografar CPF/CNPJ", e );
         }
 
-        // Define a role padrão como VOLUNTARIO, se não for definida ou se for inválida
-        if (user.getRole() == null || !(user.getRole() == User.Role.voluntario || user.getRole() == User.Role.cliente)) {
-            user.setRole(User.Role.voluntario);
+        // Define a role padrão como User, se não for definida ou se for inválida
+        if (user.getRole() == null) {
+            user.setRole(User.Role.user);
         }
 
         // `dataCriacao` e `ultimoLogin` são definidos automaticamente pelo sistema
