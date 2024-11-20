@@ -1,4 +1,4 @@
-package com.example.freelasdb.freelasdb;
+package com.example.freelasdb.freelasdb.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

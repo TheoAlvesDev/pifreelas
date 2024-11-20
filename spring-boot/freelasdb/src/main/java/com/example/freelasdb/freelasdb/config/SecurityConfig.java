@@ -1,4 +1,4 @@
-package com.example.freelasdb.freelasdb;
+package com.example.freelasdb.freelasdb.config;
 
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
@@ -12,6 +12,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+
+import com.example.freelasdb.freelasdb.service.UserService;
 
 @Configuration
 @EnableWebSecurity

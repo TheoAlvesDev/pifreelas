@@ -1,4 +1,4 @@
-package com.example.freelasdb.freelasdb;
+package com.example.freelasdb.freelasdb.exception;
 
 public class ServicoNaoEncontradoException extends RuntimeException {
     public ServicoNaoEncontradoException(String message){

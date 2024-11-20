@@ -1,6 +1,8 @@
-package com.example.freelasdb.freelasdb;
+package com.example.freelasdb.freelasdb.controller;
 
 import java.util.List;
+import com.example.freelasdb.freelasdb.model.Servico;
+import com.example.freelasdb.freelasdb.exception.ServicoNaoEncontradoException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +15,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.example.freelasdb.freelasdb.service.ServicoService;
 
 import jakarta.validation.Valid;
 

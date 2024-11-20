@@ -1,4 +1,4 @@
-package com.example.freelasdb.freelasdb;
+package com.example.freelasdb.freelasdb.util;
 
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;

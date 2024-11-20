@@ -1,6 +1,11 @@
-package com.example.freelasdb.freelasdb;
+package com.example.freelasdb.freelasdb.service;
 
 import org.springframework.stereotype.Service;
+
+import com.example.freelasdb.freelasdb.exception.ServicoNaoEncontradoException;
+import com.example.freelasdb.freelasdb.model.Servico;
+import com.example.freelasdb.freelasdb.repository.ServicoRepository;
+
 import java.util.List;
 @Service
 public class ServicoService {

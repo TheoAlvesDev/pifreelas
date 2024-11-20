@@ -1,10 +1,10 @@
-package com.example.freelasdb.freelasdb;
+package com.example.freelasdb.freelasdb.service;
 
 
 
 import javax.crypto.SecretKey;
-
-
+import com.example.freelasdb.freelasdb.model.User;
+import com.example.freelasdb.freelasdb.util.AES;
 
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -12,6 +12,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import com.example.freelasdb.freelasdb.repository.UserRepository;
 
 @Service
 public class UserService implements UserDetailsService {

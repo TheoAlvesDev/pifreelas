@@ -1,10 +1,13 @@
-package com.example.freelasdb.freelasdb;
+package com.example.freelasdb.freelasdb.controller;
 
+import com.example.freelasdb.freelasdb.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.example.freelasdb.freelasdb.service.UserService;
 
 @Controller
 @RequestMapping("/register")
