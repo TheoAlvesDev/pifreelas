@@ -8,8 +8,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class UserController {
 
     @GetMapping("/user/home")
-    @PreAuthorize("hasAnyRole('user', 'admin')")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     public String userHome() {
+        System.out.println("[DEBUG] Acessando userHome com sucesso");
         return "userHome";
     }
 }

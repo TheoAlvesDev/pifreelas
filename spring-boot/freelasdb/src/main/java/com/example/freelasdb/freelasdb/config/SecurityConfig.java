@@ -1,57 +1,51 @@
 package com.example.freelasdb.freelasdb.config;
 
-import javax.crypto.KeyGenerator;
-import javax.crypto.SecretKey;
+import com.example.freelasdb.freelasdb.service.UserService;
+import com.example.freelasdb.freelasdb.util.JWTPROVIDER;
+import com.example.freelasdb.freelasdb.util.JwtAuthenticationFilter;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-
-import com.example.freelasdb.freelasdb.service.UserService;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
-
 public class SecurityConfig {
 
     private final UserService userService;
+    private final JWTPROVIDER jwtTokenProvider;
 
-    public SecurityConfig(@Lazy UserService userService) {
+    public SecurityConfig(UserService userService, JWTPROVIDER jwtTokenProvider) {
         this.userService = userService;
+        this.jwtTokenProvider = jwtTokenProvider;
     }
 
     @Bean
-    public SecretKey secretKey() throws Exception {
-        KeyGenerator keyGenerator = KeyGenerator.getInstance("AES");
-        keyGenerator.init(256); // Tamanho da chave AES
-        return keyGenerator.generateKey();
+    public JwtAuthenticationFilter jwtAuthenticationFilter() {
+        return new JwtAuthenticationFilter(jwtTokenProvider, userService); // Corrigido
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+            .csrf(csrf -> csrf.disable()) // Desativando CSRF para JWT
             .authorizeHttpRequests(authorize -> authorize
-                .requestMatchers("/admin/**").hasRole("admin")
-                .requestMatchers("/user/**").hasAnyRole("user", "admin")
-                .requestMatchers("/register", "/register.html").permitAll()
+                .requestMatchers("/api", "/api/").hasAnyAuthority("ROLE_USER", "ROLE_ADMIN")
+                .requestMatchers("/api/servicos/**").hasAnyAuthority("ROLE_USER", "ROLE_ADMIN")
+                .requestMatchers("/api/solicitacoes/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
+                .requestMatchers("/user/home**").hasAnyAuthority("ROLE_USER", "ROLE_ADMIN")
+                .requestMatchers("/register", "/register.html", "/auth/**").permitAll() // Autenticação pública
                 .anyRequest().authenticated()
             )
-            .formLogin(form -> form
-                .loginPage("/login").permitAll()
-                .defaultSuccessUrl("/user/home", true)
-            )
-            .logout(logout -> logout
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?logout").permitAll()
-            )
-            .csrf(csrf -> csrf.disable()); // Ative conforme necessário
-    
+            .addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class); // Filtro JWT adicionado
+
         return http.build();
     }
 
@@ -62,5 +56,3 @@ public class SecurityConfig {
         return auth.build();
     }
 }
-
-

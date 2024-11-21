@@ -60,4 +60,10 @@ public class ServiceController {
         servicoService.excluirServico(id);
         return ResponseEntity.noContent().build();
     }
+    
+    @GetMapping("/info")
+    @PreAuthorize("hasAnyRole('user', 'admin')")
+    public ResponseEntity<String> servicosHome(){
+        return ResponseEntity.ok("Bem-vindo ao endpoint de servicos");
+    }
 }
