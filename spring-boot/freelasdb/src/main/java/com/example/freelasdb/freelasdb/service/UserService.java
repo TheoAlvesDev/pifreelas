@@ -1,19 +1,21 @@
 package com.example.freelasdb.freelasdb.service;
 
-import java.util.List;
+
 
 import javax.crypto.SecretKey;
+
+import com.example.freelasdb.freelasdb.model.CustomUserDetails;
 import com.example.freelasdb.freelasdb.model.User;
 import com.example.freelasdb.freelasdb.util.AES;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
 
 import com.example.freelasdb.freelasdb.repository.UserRepository;
 
@@ -24,7 +26,7 @@ public class UserService implements UserDetailsService {
     private final PasswordEncoder passwordEncoder;
     private final SecretKey secretKey;
 
-    public UserService(UserRepository userRepository, @Lazy PasswordEncoder passwordEncoder, SecretKey secretKey) {
+    public UserService(UserRepository userRepository, @Lazy PasswordEncoder passwordEncoder, @Qualifier ("aesSecretKey")SecretKey secretKey) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.secretKey = secretKey;
@@ -37,54 +39,43 @@ public class UserService implements UserDetailsService {
             throw new UsernameNotFoundException("Email não encontrado: " + email);
         }
 
-        System.out.println("Usuário encontrado: " + user);
+        System.out.println("Usuário encontrado: " + user.getEmail());
         System.out.println("Role do usuário: " + user.getRole());
-
-        // Converte a role do banco em GrantedAuthority
-        String role = user.getRole().name(); // Não precisa de getWithPrefix
-        List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(role));
-
-        return new org.springframework.security.core.userdetails.User(
+       ;
+        return new CustomUserDetails(
             user.getEmail(),
             user.getSenha(),
-            authorities
+            user.getAuthorities(),
+            user.getId(),
+            user.getCpfCnpj()
         );
     }
 
     public void registerUser(User user) {
-        // Validações de entrada
-        if (user.getEmail() == null || user.getEmail().isBlank()) {
-            throw new IllegalArgumentException("O e-mail do usuário não pode ser nulo ou vazio.");
-        }
-        if (user.getSenha() == null || user.getSenha().isBlank()) {
-            throw new IllegalArgumentException("A senha do usuário não pode ser nula ou vazia.");
-        }
-        if (user.getCpfCnpj() == null || user.getCpfCnpj().isBlank()) {
-            throw new IllegalArgumentException("O CPF/CNPJ do usuário não pode ser nulo ou vazio.");
-        }
+        
+        System.out.println("Nome: " + user.getNome());
+        System.out.println("Email: " + user.getEmail());
+        System.out.println("Senha: " + user.getSenha());
+        System.out.println("CPF/CNPJ: " + user.getCpfCnpj());
+        validateUserInput(user);
+        
+    
 
         // Hash da senha
-        String hashedPassword = passwordEncoder.encode(user.getSenha());
-        user.setSenha(hashedPassword);
+        user.setSenha(passwordEncoder.encode(user.getSenha()));
 
         // Criptografia do CPF/CNPJ
         try {
-            String encryptedCpfCnpj = AES.encrypt(user.getCpfCnpj(), secretKey);
-            user.setCpfCnpj(encryptedCpfCnpj);
+            user.setCpfCnpj(AES.encrypt(user.getCpfCnpj(), secretKey));
         } catch (Exception e) {
-            throw new RuntimeException("Error ao criptografar CPF/CNPJ", e);
+            throw new RuntimeException("Erro ao criptografar CPF/CNPJ", e);
         }
 
-        // Define a role padrão como ROLE_USER, se não for definida ou se for inválida
+        // Define a role padrão
         if (user.getRole() == null) {
             user.setRole(User.Role.ROLE_USER);
         }
 
-        System.out.println("===============================================");
-        System.out.println("[DEBUG] Registrando usuário com a role: " + user.getRole());
-        System.out.println("[DEBUG] Valor de role original (enum): '" + user.getRole() + "'");
-
-        // Salva o usuário no banco
         userRepository.save(user);
     }
 
@@ -93,6 +84,18 @@ public class UserService implements UserDetailsService {
             return AES.decrypt(user.getCpfCnpj(), secretKey);
         } catch (Exception e) {
             throw new RuntimeException("Erro ao descriptografar CPF/CNPJ", e);
+        }
+    }
+
+    private void validateUserInput(User user) {
+        if (user.getEmail() == null || user.getEmail().isBlank()) {
+            throw new IllegalArgumentException("O e-mail do usuário não pode ser nulo ou vazio.");
+        }
+        if (user.getSenha() == null || user.getSenha().isBlank()) {
+            throw new IllegalArgumentException("A senha do usuário não pode ser nula ou vazia.");
+        }
+        if (user.getCpfCnpj() == null || user.getCpfCnpj().isBlank()) {
+            throw new IllegalArgumentException("O CPF/CNPJ do usuário não pode ser nulo ou vazio.");
         }
     }
 }

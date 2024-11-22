@@ -1,21 +1,15 @@
 package com.example.freelasdb.freelasdb.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
-import java.util.Collections;
+
+import java.util.List;
 
 @Entity
 @Table(name = "usuarios")
@@ -30,30 +24,28 @@ public class User implements UserDetails {
     private String senha;
     private String cpfCnpj;
 
-
     @Enumerated(EnumType.STRING)
     private Role role; // Campo para armazenar a role do usuário
 
     private LocalDate dataCriacao;
     private LocalDateTime ultimoLogin;
- 
 
     public enum Role {
         ROLE_ADMIN("ROLE_ADMIN"),
         ROLE_USER("ROLE_USER");
-    
+
         private final String value;
-    
+
         Role(String value) {
             this.value = value;
         }
-    
+
         @Override
         public String toString() {
             return value;
         }
     }
-    
+
     @PrePersist
     protected void onCreate() {
         this.dataCriacao = LocalDate.now();
@@ -127,7 +119,7 @@ public class User implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.emptyList();
+        return List.of(new SimpleGrantedAuthority(this.role.toString()));
     }
 
     @Override
@@ -160,4 +152,3 @@ public class User implements UserDetails {
         return true;
     }
 }
-

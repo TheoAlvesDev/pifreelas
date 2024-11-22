@@ -18,10 +18,10 @@ import java.io.IOException;
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final JWTPROVIDER jwtTokenProvider;
+    private final JwtProvider jwtTokenProvider;
     private final UserService userService;
 
-    public JwtAuthenticationFilter(JWTPROVIDER jwtTokenProvider, UserService userService) {
+    public JwtAuthenticationFilter(JwtProvider jwtTokenProvider, UserService userService) {
         this.jwtTokenProvider = jwtTokenProvider;
         this.userService = userService;
     }

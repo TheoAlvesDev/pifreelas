@@ -1,15 +1,19 @@
 {
-    "properties": [
-      {
-        "name": "jwt.secret",
-        "type": "java.lang.String",
-        "description": "Chave secreta para assinatura de JWT."
-      },
-      {
-        "name": "jwt.expiration",
-        "type": "java.lang.Long",
-        "description": "Tempo de expiração do JWT em milissegundos."
-      }
-    ]
-  }
-  
+  "properties": [
+    {
+      "name": "jwt.secret",
+      "type": "java.lang.String",
+      "description": "Chave secreta para assinatura de JWT."
+    },
+    {
+      "name": "jwt.expiration",
+      "type": "java.lang.Long",
+      "description": "Tempo de expiração do JWT em milissegundos."
+    },
+    {
+      "name": "aes.secret",
+      "type": "java.lang.String",
+      "description": "Chave secreta AES em formato Base64 para criptografia."
+    }
+  ]
+}

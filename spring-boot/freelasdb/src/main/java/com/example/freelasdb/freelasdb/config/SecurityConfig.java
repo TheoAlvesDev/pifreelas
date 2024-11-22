@@ -1,7 +1,7 @@
 package com.example.freelasdb.freelasdb.config;
 
 import com.example.freelasdb.freelasdb.service.UserService;
-import com.example.freelasdb.freelasdb.util.JWTPROVIDER;
+import com.example.freelasdb.freelasdb.util.JwtProvider;
 import com.example.freelasdb.freelasdb.util.JwtAuthenticationFilter;
 
 import org.springframework.context.annotation.Bean;
@@ -19,9 +19,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final UserService userService;
-    private final JWTPROVIDER jwtTokenProvider;
+    private final JwtProvider jwtTokenProvider;
 
-    public SecurityConfig(UserService userService, JWTPROVIDER jwtTokenProvider) {
+    public SecurityConfig(UserService userService, JwtProvider jwtTokenProvider) {
         this.userService = userService;
         this.jwtTokenProvider = jwtTokenProvider;
     }
@@ -36,6 +36,7 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable()) // Desativando CSRF para JWT
             .authorizeHttpRequests(authorize -> authorize
+                .requestMatchers("/favicon.ico", "/error").permitAll()
                 .requestMatchers("/api", "/api/").hasAnyAuthority("ROLE_USER", "ROLE_ADMIN")
                 .requestMatchers("/api/servicos/**").hasAnyAuthority("ROLE_USER", "ROLE_ADMIN")
                 .requestMatchers("/api/solicitacoes/**").hasAuthority("ROLE_ADMIN")
@@ -44,6 +45,7 @@ public class SecurityConfig {
                 .requestMatchers("/register", "/register.html", "/auth/**").permitAll() // Autenticação pública
                 .anyRequest().authenticated()
             )
+            .formLogin(form -> form.disable())
             .addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class); // Filtro JWT adicionado
 
         return http.build();
