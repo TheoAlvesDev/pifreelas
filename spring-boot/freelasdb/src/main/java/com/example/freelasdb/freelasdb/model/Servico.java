@@ -1,14 +1,12 @@
 package com.example.freelasdb.freelasdb.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.time.LocalDateTime;
 
@@ -16,7 +14,6 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "servicos")
-
 public class Servico {
 
     @Id
@@ -35,6 +32,13 @@ public class Servico {
     @FutureOrPresent
     private LocalDateTime dataDisponibilidade;
 
+    // Relacionamento com User (mapeado para usuarios no banco de dados)
+    @ManyToOne
+    @JoinColumn(name = "id_usuario", nullable = false) // Define a chave estrangeira
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"}) // Evita problemas de serialização
+    @JsonBackReference
+    private User usuario;
+
     // Getters e Setters
     public Integer getId() {
         return id;
@@ -43,7 +47,7 @@ public class Servico {
     public void setId(Integer id) {
         this.id = id;
     }
-    
+
     public String getDescricao() {
         return descricao;
     }
@@ -66,5 +70,13 @@ public class Servico {
 
     public void setDataDisponibilidade(LocalDateTime dataDisponibilidade) {
         this.dataDisponibilidade = dataDisponibilidade;
+    }
+
+    public User getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(User usuario) {
+        this.usuario = usuario;
     }
 }

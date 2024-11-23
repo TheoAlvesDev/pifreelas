@@ -1,8 +1,10 @@
 package com.example.freelasdb.freelasdb.service;
 
+
 import org.springframework.stereotype.Service;
 
-import com.example.freelasdb.freelasdb.exception.ServicoNaoEncontradoException;
+
+
 import com.example.freelasdb.freelasdb.model.Servico;
 import com.example.freelasdb.freelasdb.repository.ServicoRepository;
 
@@ -21,15 +23,22 @@ public class ServicoService {
    public List<Servico> listarServicos(){
         return servicoRepository.findAll();
    }
-   public void atualizarServico(Integer id, Servico servicoAtualizado){
-        Servico servico = servicoRepository.findById(id)
-            .orElseThrow(() -> new ServicoNaoEncontradoException("Serviço com ID " + id + " não foi encontrado."));
-        servico.setDescricao(servicoAtualizado.getDescricao());
-        servico.setCategoria(servicoAtualizado.getCategoria());
-        servico.setDataDisponibilidade(servicoAtualizado.getDataDisponibilidade());
-        servicoRepository.save(servico);
-   }
+   
+   public void atualizarServico(Servico servico) {
+     // Validação se necessária, ex: verificar inconsistências
+     if (servico.getId() == null) {
+         throw new IllegalArgumentException("O ID do serviço é obrigatório para atualização.");
+     }
+
+     // Persistindo no banco
+     servicoRepository.save(servico);
+ }
    public void excluirServico(Integer id){
     servicoRepository.deleteById(id);
    }
+
+   public Servico buscarServicoPorId(Integer id) {
+     return servicoRepository.findById(id)
+             .orElseThrow(() -> new RuntimeException("Serviço com ID " + id + " não encontrado."));
+ }
 }

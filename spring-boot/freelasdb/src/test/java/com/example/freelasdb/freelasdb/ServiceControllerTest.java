@@ -10,6 +10,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.example.freelasdb.freelasdb.controller.ServiceController;
 import com.example.freelasdb.freelasdb.service.ServicoService;
+import com.example.freelasdb.freelasdb.service.UserService;
+import com.example.freelasdb.freelasdb.util.JwtProvider;
 
 import java.util.List;
 
@@ -25,8 +27,14 @@ public class ServiceControllerTest {
     @MockBean
     private ServicoService servicoService;
 
+    @MockBean
+    private UserService userService;
+
+    @MockBean
+    private JwtProvider jwtProvider; // Mock do JwtProvider
+
     @Test
-    @WithMockUser(roles = {"user"})
+    @WithMockUser(roles = {"USER"})
     public void listarServicos_DeveRetornar200() throws Exception {
         // Simula o comportamento do ServicoService
         Mockito.when(servicoService.listarServicos()).thenReturn(List.of());

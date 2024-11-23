@@ -1,69 +1,96 @@
 package com.example.freelasdb.freelasdb.controller;
 
-import java.util.List;
 import com.example.freelasdb.freelasdb.model.Servico;
+import com.example.freelasdb.freelasdb.model.User;
 import com.example.freelasdb.freelasdb.exception.ServicoNaoEncontradoException;
-
+import com.example.freelasdb.freelasdb.model.ServicoDTO;
+import com.example.freelasdb.freelasdb.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
 
 import com.example.freelasdb.freelasdb.service.ServicoService;
 
 import jakarta.validation.Valid;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/servicos")
 public class ServiceController {
 
     private final ServicoService servicoService;
+    private final UserService userService;
 
-    public ServiceController(ServicoService servicoService) {
+    public ServiceController(ServicoService servicoService, UserService userService) {
         this.servicoService = servicoService;
+        this.userService =userService;
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('user', 'admin')")
-    public ResponseEntity<String> cadastrarServico(@Valid @RequestBody Servico servico) {
+    @PreAuthorize("hasAnyRole('ROLE_USER', 'ROLE_ADMIN')")
+    public ResponseEntity<String> cadastrarServico(@Valid @RequestBody ServicoDTO servicoDTO, @AuthenticationPrincipal UserDetails userDetails) {
+        // Obtém o email do usuário autenticado
+        String emailUsuario = userDetails.getUsername();
+
+        // Busca o usuário pelo email
+        User usuario = userService.buscarUsuarioPorEmail(emailUsuario);
+
+        Servico servico = new Servico();
+        servico.setDescricao(servicoDTO.getDescricao());
+        servico.setCategoria(servicoDTO.getCategoria());
+        servico.setDataDisponibilidade(servicoDTO.getDataDisponibilidade());
+        servico.setUsuario(usuario); // Associa o usuário ao serviço
+
+
+
+
         servicoService.cadastrarServico(servico);
         return ResponseEntity.ok("Serviço cadastrado com sucesso");
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('user', 'admin')")
     public ResponseEntity<List<Servico>> listarServicos() {
         return ResponseEntity.ok(servicoService.listarServicos());
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('admin')")
     public ResponseEntity<String> atualizarServico(@PathVariable Integer id, @Valid @RequestBody Servico servico) {
     try {
-        servicoService.atualizarServico(id, servico);
+        // Busca o serviço existente no banco de dados
+        Servico servicoExistente = servicoService.buscarServicoPorId(id);
+        
+        // Atualiza os campos do serviço existente com os valores do JSON enviado
+        servicoExistente.setDescricao(servico.getDescricao());
+        servicoExistente.setCategoria(servico.getCategoria());
+        servicoExistente.setDataDisponibilidade(servico.getDataDisponibilidade());
+
+        // Atualiza o usuário relacionado, se necessário
+        if (servico.getUsuario() != null && servico.getUsuario().getId() != 0) {
+            User usuario = userService.buscarUsuarioPorId(servico.getUsuario().getId());
+            servicoExistente.setUsuario(usuario);
+        }
+
+        // Salva as mudanças no banco de dados
+        servicoService.atualizarServico(servicoExistente);
+
         return ResponseEntity.ok("Serviço com ID " + id + " atualizado com sucesso.");
     } catch (ServicoNaoEncontradoException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+    } catch (RuntimeException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Erro ao atualizar o serviço: " + e.getMessage());
     }
 }
-
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('admin')")
     public ResponseEntity<Void> excluirServico(@PathVariable Integer id) {
         servicoService.excluirServico(id);
         return ResponseEntity.noContent().build();
     }
-    
+
     @GetMapping("/info")
-    @PreAuthorize("hasAnyRole('user', 'admin')")
-    public ResponseEntity<String> servicosHome(){
+    public ResponseEntity<String> servicosHome() {
         return ResponseEntity.ok("Bem-vindo ao endpoint de servicos");
     }
 }

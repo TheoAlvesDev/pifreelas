@@ -2,6 +2,8 @@ package com.example.freelasdb.freelasdb.service;
 
 
 
+
+
 import javax.crypto.SecretKey;
 
 import com.example.freelasdb.freelasdb.model.CustomUserDetails;
@@ -34,11 +36,9 @@ public class UserService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        User user = userRepository.findByEmail(email);
-        if (user == null) {
-            throw new UsernameNotFoundException("Email não encontrado: " + email);
-        }
-
+        User user = userRepository.findByEmail(email)
+        .orElseThrow(() -> new UsernameNotFoundException("Email não encontrado: " + email));
+       
         System.out.println("Usuário encontrado: " + user.getEmail());
         System.out.println("Role do usuário: " + user.getRole());
        ;
@@ -49,6 +49,11 @@ public class UserService implements UserDetailsService {
             user.getId(),
             user.getCpfCnpj()
         );
+    }
+
+    public User buscarUsuarioPorId(Long id){
+        return userRepository.findById(id)
+        .orElseThrow(() -> new RuntimeException("Usuário não encontrado com o ID: " + id));
     }
 
     public void registerUser(User user) {
@@ -77,6 +82,9 @@ public class UserService implements UserDetailsService {
         }
 
         userRepository.save(user);
+    }
+    public User buscarUsuarioPorEmail(String email) {
+        return userRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado com email: " + email));
     }
 
     public String getDecryptedCpfCnpj(User user) {

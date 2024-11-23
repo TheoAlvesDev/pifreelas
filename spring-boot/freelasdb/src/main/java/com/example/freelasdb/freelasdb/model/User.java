@@ -5,6 +5,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -17,7 +19,11 @@ public class User implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id_usuarios;
+    private Long id_usuarios;
+
+    @OneToMany(mappedBy = "usuario", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private List<Servico> servicos;
 
     private String nome;
     private String email;
@@ -58,6 +64,14 @@ public class User implements UserDetails {
     }
 
     // Getters e Setters
+
+    public List<Servico> getServicos() {
+        return servicos;
+    }
+    
+    public void setServicos(List<Servico> servicos) {
+        this.servicos = servicos;
+    }
 
     public long getId() {
         return id_usuarios;
