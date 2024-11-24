@@ -37,6 +37,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 UserDetails userDetails = userService.loadUserByUsername(username);
 
+                System.out.println("Authorities: " + userDetails.getAuthorities());
+                
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                         userDetails, null, userDetails.getAuthorities()
                 );
@@ -44,12 +46,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 // Atualiza o contexto de segurança
                 SecurityContextHolder.getContext().setAuthentication(authentication);
+                System.out.println("JWT Filter - Authorities do Usuário: " + userDetails.getAuthorities());
+                System.out.println("JWT Filter - Role ativa no contexto: " + SecurityContextHolder.getContext().getAuthentication().getAuthorities());
             } catch (UsernameNotFoundException ex) {
                 // Log da exceção para depuração
                 System.err.println("Erro ao autenticar usuário: " + ex.getMessage());
             }
         }
-
+        
         // Continua a execução do próximo filtro
         chain.doFilter(request, response);
     }

@@ -5,17 +5,22 @@ import com.example.freelasdb.freelasdb.model.User;
 import com.example.freelasdb.freelasdb.exception.ServicoNaoEncontradoException;
 import com.example.freelasdb.freelasdb.model.ServicoDTO;
 import com.example.freelasdb.freelasdb.service.UserService;
+import com.example.freelasdb.freelasdb.service.ServicoService;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
-import com.example.freelasdb.freelasdb.service.ServicoService;
-
 import jakarta.validation.Valid;
 import java.util.List;
+
 
 @RestController
 @RequestMapping("/api/servicos")
@@ -30,7 +35,7 @@ public class ServiceController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_USER', 'ROLE_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     public ResponseEntity<String> cadastrarServico(@Valid @RequestBody ServicoDTO servicoDTO, @AuthenticationPrincipal UserDetails userDetails) {
         // Obtém o email do usuário autenticado
         String emailUsuario = userDetails.getUsername();
@@ -52,12 +57,22 @@ public class ServiceController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
     public ResponseEntity<List<Servico>> listarServicos() {
         return ResponseEntity.ok(servicoService.listarServicos());
     }
 
+    
+    
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<String> atualizarServico(@PathVariable Integer id, @Valid @RequestBody Servico servico) {
+
+        System.out.println("Role ativa: " + SecurityContextHolder.getContext().getAuthentication().getAuthorities());
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
+        throw new AccessDeniedException("Você não tem permissão para realizar esta operação.");
+    }
     try {
         // Busca o serviço existente no banco de dados
         Servico servicoExistente = servicoService.buscarServicoPorId(id);
@@ -82,9 +97,15 @@ public class ServiceController {
     } catch (RuntimeException e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Erro ao atualizar o serviço: " + e.getMessage());
     }
-}
-    @DeleteMapping("/{id}")
+}   
+
+     @DeleteMapping("/{id}")
+     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     public ResponseEntity<Void> excluirServico(@PathVariable Integer id) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
+            throw new AccessDeniedException("Você não tem permissão para realizar esta operação.");
+        }
         servicoService.excluirServico(id);
         return ResponseEntity.noContent().build();
     }
