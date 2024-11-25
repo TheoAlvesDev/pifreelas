@@ -16,7 +16,7 @@ public class SolicitacaoService {
     }
 
     public void createSolicitacao(Solicitacao solicitacao) {
-        solicitacao.setStatus(Solicitacao.Status.ABERTO);
+        solicitacao.setStatus(Solicitacao.Status.PEDENTE);
         solicitacaoRepository.save(solicitacao);
     }
 

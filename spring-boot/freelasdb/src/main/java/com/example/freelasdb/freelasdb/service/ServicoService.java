@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 
 import com.example.freelasdb.freelasdb.model.Servico;
+import com.example.freelasdb.freelasdb.model.User;
 import com.example.freelasdb.freelasdb.repository.ServicoRepository;
 
 import java.util.List;
@@ -40,5 +41,10 @@ public class ServicoService {
    public Servico buscarServicoPorId(Integer id) {
      return servicoRepository.findById(id)
              .orElseThrow(() -> new RuntimeException("Serviço com ID " + id + " não encontrado."));
+ }
+
+ public Servico buscarServicoPorUsuario(User usuario) {
+     return servicoRepository.findByUsuario(usuario)
+             .orElseThrow(() -> new RuntimeException("Serviço não encontrado para o usuário: " + usuario.getEmail()));
  }
 }

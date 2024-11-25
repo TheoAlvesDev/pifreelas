@@ -13,7 +13,7 @@ public class Solicitacao {
     @Column(name = "id_solicitacoes")
     private Integer idSolicitacao;
 
-    private String descricaoSolicitacao;
+    private String dataSolicitacao;
 
     @Enumerated(EnumType.STRING)
     private Status status;
@@ -23,13 +23,13 @@ public class Solicitacao {
     private Servico servico;
 
     @ManyToOne
-    @JoinColumn(name = "id_usuario_cliente")
-    private User usuarioCliente;
+    @JoinColumn(name = "comentario")
+    private User comentario;
 
     private LocalDateTime dataCriacao;
 
     public enum Status {
-        ABERTO, EM_ANDAMENTO, CONCLUIDO
+        PEDENTE, RECUSADO, APROVADO
     }
 
     @PrePersist
@@ -47,11 +47,11 @@ public class Solicitacao {
     }
 
     public String getDescricaoSolicitacao() {
-        return descricaoSolicitacao;
+        return dataSolicitacao;
     }
 
-    public void setDescricaoSolicitacao(String descricaoSolicitacao) {
-        this.descricaoSolicitacao = descricaoSolicitacao;
+    public void setDescricaoSolicitacao(String dataSolicitacao) {
+        this.dataSolicitacao = dataSolicitacao;
     }
 
     public Status getStatus() {
@@ -71,11 +71,11 @@ public class Solicitacao {
     }
 
     public User getUsuarioCliente() {
-        return usuarioCliente;
+        return comentario;
     }
 
-    public void setUsuarioCliente(User usuarioCliente) {
-        this.usuarioCliente = usuarioCliente;
+    public void setUsuarioCliente(User comentario) {
+        this.comentario = comentario;
     }
 
     public LocalDateTime getDataCriacao() {
