@@ -13,7 +13,8 @@ public class Solicitacao {
     @Column(name = "id_solicitacoes")
     private Integer idSolicitacao;
 
-    private String dataSolicitacao;
+    @Column(name = "data_solicitacao")
+    private LocalDateTime dataSolicitacao;
 
     @Enumerated(EnumType.STRING)
     private Status status;
@@ -23,19 +24,20 @@ public class Solicitacao {
     private Servico servico;
 
     @ManyToOne
-    @JoinColumn(name = "comentario")
-    private User comentario;
+    @JoinColumn(name = "id_usuario_cliente")
+    private User usuarioCliente;
 
-    private LocalDateTime dataCriacao;
+
+    @Column(name = "comentario", nullable = true)
+    private String comentario;
+
+
 
     public enum Status {
         PEDENTE, RECUSADO, APROVADO
     }
 
-    @PrePersist
-    protected void onCreate() {
-        this.dataCriacao = LocalDateTime.now();
-    }
+   
 
     // Getters e Setters
     public Integer getIdSolicitacao() {
@@ -46,11 +48,11 @@ public class Solicitacao {
         this.idSolicitacao = idSolicitacao;
     }
 
-    public String getDescricaoSolicitacao() {
+    public LocalDateTime getDataSolicitacao() {
         return dataSolicitacao;
     }
 
-    public void setDescricaoSolicitacao(String dataSolicitacao) {
+    public void setDataSolicitacao(LocalDateTime dataSolicitacao) {
         this.dataSolicitacao = dataSolicitacao;
     }
 
@@ -69,16 +71,20 @@ public class Solicitacao {
     public void setServico(Servico servico) {
         this.servico = servico;
     }
+    public User getUsuarioCliente(){
+        return usuarioCliente;
+    }
+    public void setUsuarioCliente(User usuariocliente){
+        this.usuarioCliente = usuariocliente;
+    }
 
-    public User getUsuarioCliente() {
+    public String getComentario(){
         return comentario;
     }
 
-    public void setUsuarioCliente(User comentario) {
+    public void setComentario(String comentario){
         this.comentario = comentario;
     }
 
-    public LocalDateTime getDataCriacao() {
-        return dataCriacao;
-    }
+   
 }

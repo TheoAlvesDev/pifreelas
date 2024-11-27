@@ -1,5 +1,6 @@
 package com.example.freelasdb.freelasdb.service;
 
+
 import com.example.freelasdb.freelasdb.model.Solicitacao;
 import com.example.freelasdb.freelasdb.repository.SolicitacaoRepository;
 
@@ -30,6 +31,15 @@ public class SolicitacaoService {
         solicitacao.setStatus(status);
         solicitacaoRepository.save(solicitacao);
     }
+    public void atualizarSolicitacao(Solicitacao solicitacao) {
+        solicitacaoRepository.save(solicitacao);
+    }
+
+    public Solicitacao buscarPorId(Integer id){
+        return solicitacaoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Solicitacao não encontrada"));
+    }
+
 
     public void deleteSolicitacao(Integer id) {
         solicitacaoRepository.deleteById(id);
