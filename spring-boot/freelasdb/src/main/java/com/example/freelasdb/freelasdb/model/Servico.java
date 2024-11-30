@@ -39,6 +39,13 @@ public class Servico {
     @JsonBackReference
     private User usuario;
 
+    @PrePersist
+    protected void prePersist(){
+        if (this.dataDisponibilidade == null) {
+            this.dataDisponibilidade = LocalDateTime.now();
+        }
+    }
+
     // Getters e Setters
     public Integer getId() {
         return id;

@@ -46,7 +46,6 @@ public class ServiceController {
         Servico servico = new Servico();
         servico.setDescricao(servicoDTO.getDescricao());
         servico.setCategoria(servicoDTO.getCategoria());
-        servico.setDataDisponibilidade(servicoDTO.getDataDisponibilidade());
         servico.setUsuario(usuario); // Associa o usuário ao serviço
 
 
